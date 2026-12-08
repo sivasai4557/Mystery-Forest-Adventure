@@ -1,0 +1,90 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyO4i5M4zcJwmbrxoAzNgAFo",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/sivasai4557/Mystery-Forest-Adventure/blob/main/Project%201\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {
+        "id": "uXWXqkJfSfvx"
+      },
+      "outputs": [],
+      "source": [
+        "import numpy as np\n",
+        "from scipy import signal\n",
+        "import matplotlib.pyplot as plt\n",
+        "\n",
+        "# 1. Generate a clean 50 Hz biomedical/sensor signal (sampled at 1000 Hz for 1 second)\n",
+        "fs = 1000.0\n",
+        "t = np.linspace(0, 1.0, int(fs), endpoint=False)\n",
+        "clean_signal = np.sin(2 * np.pi * 10 * t) + 0.5 * np.sin(2 * np.pi * 25 * t)\n",
+        "\n",
+        "# 2. Add high-frequency interference (180 Hz) + random white noise\n",
+        "np.random.seed(42)\n",
+        "noise = 0.8 * np.sin(2 * np.pi * 180 * t) + 0.4 * np.random.randn(len(t))\n",
+        "noisy_signal = clean_signal + noise\n",
+        "\n",
+        "# 3. Design a 4th-order Butterworth Low-Pass Filter (Cutoff = 40 Hz)\n",
+        "cutoff = 40.0\n",
+        "b, a = signal.butter(N=4, Wn=cutoff, fs=fs, btype='low')\n",
+        "filtered_signal = signal.filtfilt(b, a, noisy_signal)\n",
+        "\n",
+        "# 4. Compute FFT (Frequency Spectrum) before and after filtering\n",
+        "freqs = np.fft.rfftfreq(len(t), d=1/fs)\n",
+        "fft_noisy = np.abs(np.fft.rfft(noisy_signal)) / len(t)\n",
+        "fft_filtered = np.abs(np.fft.rfft(filtered_signal)) / len(t)\n",
+        "\n",
+        "# 5. Plot Time-Domain and Frequency-Domain Results\n",
+        "plt.figure(figsize=(12, 7))\n",
+        "\n",
+        "plt.subplot(2, 1, 1)\n",
+        "plt.plot(t[:250], noisy_signal[:250], color='lightcoral', label='Noisy Input Signal')\n",
+        "plt.plot(t[:250], filtered_signal[:250], color='navy', linewidth=2, label='Filtered Output (Low-Pass 40 Hz)')\n",
+        "plt.plot(t[:250], clean_signal[:250], '--', color='green', label='Original Clean Signal')\n",
+        "plt.title('Time-Domain Signal Denoising using 4th-Order Butterworth Filter')\n",
+        "plt.xlabel('Time (seconds)')\n",
+        "plt.ylabel('Amplitude')\n",
+        "plt.legend()\n",
+        "plt.grid(True)\n",
+        "\n",
+        "plt.subplot(2, 1, 2)\n",
+        "plt.plot(freqs, fft_noisy, color='lightcoral', label='Noisy Spectrum (Peak at 180 Hz noise)')\n",
+        "plt.plot(freqs, fft_filtered, color='navy', linewidth=2, label='Filtered Spectrum (Noise removed)')\n",
+        "plt.xlim(0, 250)\n",
+        "plt.title('Frequency-Domain FFT Spectrum Analysis')\n",
+        "plt.xlabel('Frequency (Hz)')\n",
+        "plt.ylabel('Magnitude')\n",
+        "plt.legend()\n",
+        "plt.grid(True)\n",
+        "\n",
+        "plt.tight_layout()\n",
+        "plt.savefig('signal_filter_results.png', dpi=300)\n",
+        "plt.show()\n"
+      ]
+    }
+  ]
+}
